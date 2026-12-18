@@ -1,37 +1,82 @@
-# Hedging Euro Stoxx 50 call options
+# Hedging Euro Stoxx 50 Call Options
 
-TU-E2211 Financial Risk Management I, Fall 2026: hedging assignment with real data.
-Silas Link, Shashwath Sunkum, Minh To. Aalto University.
+**[Read the paper (PDF, 11 pages)](paper/hedging-euro-stoxx-50-options.pdf)**
 
-We hedge Euro Stoxx 50 call options (Eurex OESX) with delta, delta-vega and delta-gamma
-hedging, rehedging every 1, 2 and 5 trading days, over 15 monthly expiries (July 2025 to
-October 2026), with transaction costs, a call butterfly and a self-financing replicating
-portfolio.
+Silas Link, Shashwath Sunkum and Minh To, Aalto University.
+Written for TU-E2211 Financial Risk Management I, Fall 2026.
 
-## Contents
+In theory a call option can be replicated perfectly. In practice you rebalance at discrete
+times, volatility moves, and trading costs money. We measure how far three standard hedges
+are from perfect on real Eurex settlement prices: **delta**, **delta-vega** and
+**delta-gamma**, rehedged every 1, 2 and 5 trading days over 15 monthly expiries
+(July 2025 to October 2026).
 
-| File | What it is |
+## Main results
+
+Mean squared daily hedging error for the at-the-money call, in index points squared,
+averaged over the 13 expiries where all three strategies can be compared:
+
+| Strategy | Every day | Every 2 days | Every 5 days |
+|---|---:|---:|---:|
+| Delta | 44.5 | 64.3 | 89.2 |
+| Delta-vega | 15.2 | 21.5 | 29.1 |
+| Delta-gamma | **9.5** | **9.6** | **11.3** |
+
+- **Hedging with a second option helps a lot.** With daily rehedging, the error is 66 %
+  lower with delta-vega and 79 % lower with delta-gamma than with delta alone.
+- **Delta-gamma is almost insensitive to rehedging frequency.** The other two get clearly
+  worse when rehedged less often.
+- **Costs change the picture.** At 1 % of traded value, delta-gamma does better rehedged
+  every 5 days than daily (error including costs 38 against 74), and delta-vega gains
+  little from daily rehedging (36 against 45).
+- **The hedged long call loses money on average**, because implied volatility was above
+  the volatility later realized.
+
+![Hedging error by strategy and rehedging frequency](assets/fig_2_3_E_by_strategy_freq.png)
+
+### Where the error comes from
+
+Each daily error is split into delta, gamma, theta and vega parts. Delta-vega hedging
+removes only part of the vega risk, because next-month implied volatility moves less than
+front-month volatility. Delta-gamma hedging removes the gamma error instead, and with it
+most of the theta error.
+
+![Hedging error split by Greek](assets/fig_decomp.png)
+
+### Transaction costs
+
+![Hedging error against transaction costs](assets/fig_2_4_cost_tradeoff.png)
+
+The paper also covers a call butterfly, a self-financing replicating portfolio, and the
+same experiments on simulated markets where theory gives clear predictions.
+
+## Limits
+
+13 expiries is a small sample, there is one underlying, and daily settlement prices do not
+always reflect a trade. Option settlement prices and the index close are also not taken at
+the same moment, which adds noise to the measured errors.
+
+## Repository
+
+| Path | Contents |
 |---|---|
-| `FiRMa1_hedging_report_Link_Sunkum_To.pdf` | The report. |
-| `FiRMa1_1_data_download.ipynb` | Part 1: downloads the data from LSEG Workspace. Runs only inside LSEG Workspace CodeBook (data licence). Saved outputs are from the run that produced `data/`. |
-| `FiRMa1_2_hedging_analysis.ipynb` | Part 2: everything else (pricing, implied volatilities, hedging, simulations, checks). Produces every table and figure in the report. Saved outputs are from a full run on `data/`. |
-| `data/sx5e_2026_options.*` | Daily option prices: Eurex settlement, bid, ask, volume (calls and puts, front and next month). |
-| `data/sx5e_2026_underlying_rate.*` | Daily Euro Stoxx 50 close and 3-month Euribor. |
-| `data/sx5e_2026_log.csv` | Every option code requested and how many days LSEG returned. |
-
-Each data file is given as `.feather` and as `.csv` (same content).
+| `paper/` | The paper as PDF, with its LaTeX source, tables and figures |
+| `notebooks/FiRMa1_2_hedging_analysis.ipynb` | Pricing, implied volatilities, hedging, simulations and checks, with saved results |
+| `notebooks/FiRMa1_1_data_download.ipynb` | Data download, runs only inside LSEG Workspace |
+| `data/` | Empty: the data is licensed (see [data/README.md](data/README.md)) |
 
 ## Running the analysis
 
-1. Python 3 with `numpy`, `pandas`, `scipy`, `matplotlib` and Jupyter. `pyarrow` is optional
-   (for the `.feather` files; without it the `.csv` files are used).
-   Tested with Python 3.12, numpy 1.26, pandas 2.2, scipy 1.14, matplotlib 3.9.
-2. Keep `data/` next to `FiRMa1_2_hedging_analysis.ipynb` and run all cells (under a minute).
-3. Tables go to `tables/real/` and figures to `figures/real/`. Cells starting with
-   `# check:` are tests; the last cell prints `ALL CHECKS PASSED`.
+```
+pip install -r requirements.txt
+jupyter notebook notebooks/FiRMa1_2_hedging_analysis.ipynb
+```
 
-If `data/` is missing, the notebook runs on simulated stand-in data instead, and every
-figure is labelled as synthetic.
+Without the licensed data the notebook runs on **simulated data** and labels every figure
+as synthetic, so its numbers will differ from the paper. The saved outputs in the notebook
+are from the real data.
 
-The data is from LSEG Workspace under Aalto University's licence and is included only for
-grading. Please do not redistribute it.
+## Use of AI tools
+
+We used AI assistants (Claude and ChatGPT) to help write and debug code, check results and
+review the report. The paper has the full statement.

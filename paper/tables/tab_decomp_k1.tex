@@ -1,0 +1,19 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{Delta} & \multicolumn{2}{c}{Delta-vega} & \multicolumn{2}{c}{Delta-gamma} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Term & mean & RMS & mean & RMS & mean & RMS \\
+\midrule
+Total error $A_i$ & $-$0.59 & 6.66 & $-$0.38 & 3.88 & $-$0.05 & 3.07 \\
+\addlinespace
+Delta drift & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 \\
+Gamma & 1.89 & 4.42 & 1.16 & 2.86 & 0.00 & 0.00 \\
+Theta & $-$2.79 & 3.42 & $-$1.78 & 2.39 & $-$0.21 & 1.02 \\
+Gamma + theta & $-$0.90 & 4.45 & $-$0.62 & 2.95 & $-$0.21 & 1.02 \\
+\addlinespace
+Vega, hedged option & 0.48 & 3.97 & 0.48 & 3.97 & 0.48 & 3.97 \\
+Vega, replicating option & 0.00 & 0.00 & $-$0.12 & 2.37 & $-$0.26 & 5.41 \\
+Net vega & 0.48 & 3.97 & 0.36 & 2.01 & 0.22 & 2.35 \\
+Residual & $-$0.16 & 4.70 & $-$0.12 & 2.66 & $-$0.06 & 2.37 \\
+\bottomrule
+\end{tabular}
